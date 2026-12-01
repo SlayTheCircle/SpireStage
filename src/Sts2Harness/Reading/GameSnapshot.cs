@@ -70,6 +70,7 @@ internal static class GameSnapshot
             var skipped = SkippedRewardButtons(rewards);
             state["rewards_screen"] = new Dictionary<string, object?> {
                 ["complete"] = rewards.IsComplete,
+                ["can_proceed"] = MegaCrit.Sts2.Core.AutoSlay.Helpers.UiHelper.FindFirst<MegaCrit.Sts2.Core.Nodes.CommonUi.NProceedButton>(rewards)?.IsEnabled == true,
                 ["rewards"] = MegaCrit.Sts2.Core.AutoSlay.Helpers.UiHelper
                     .FindAll<MegaCrit.Sts2.Core.Nodes.Rewards.NRewardButton>(rewards)
                     .Select((b, i) => ExportRewardButton(b, i, skipped.Contains(b))).ToList(),

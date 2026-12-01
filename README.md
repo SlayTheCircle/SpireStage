@@ -14,7 +14,7 @@ spirestage doctor --game "/path/to/game"
 spirestage launch --mode test --game "/path/to/game" --host host
 ```
 
-Use one terminal for the game. In a second terminal run `spirestage verify`. Add each unpacked mod and its dependencies with repeated `--mod PATH`. Each launch prepares a fresh installation and separate save directory. Allow enough space for an extra game copy per session. The launcher prints the save path. After the game has exited you may remove that session's files.
+Use one terminal for the game. In a second terminal run `spirestage verify`. Add each unpacked mod and its dependencies with repeated `--mod PATH`. Each launch prepares a fresh installation and separate save directory. Allow enough space for an extra game copy per session. The launcher prints the save path. The launcher removes its temporary game copy and sandbox save data on exit. Export any test report to a separate path.
 
 从源码安装需 Python、.NET 9 SDK 和自己安装的游戏。按上面三条命令构建匹配的宿主，检查版本，并启动隔离测试。另开终端运行 `spirestage verify`。用 `--mod` 分别指定角色模组和依赖的完整目录。
 
@@ -35,3 +35,9 @@ python driver/full_run.py --character ironclad --seed first-look --lang eng --lo
 The harness derives from SlayTheCircle's private sts2cli project at f4e2d22. The Python client and C# mod communicate via loopback JSON lines. For Python use `from spirestage import Client`. The game starts the listener only when launched with an explicit SpireStage mode. Test sessions can construct fixtures with the game's debug commands.
 
 Report ordinary defects with the game version, branch, session mode and seed. Public CI runs the game-independent checks; runtime acceptance uses separately owned installations. [MIT license](LICENSE) applies to this project's own code. Users supply Slay the Spire 2, mods and all third-party runtime files separately.
+
+## Reproduce a card regression · 复现卡牌问题
+
+Start a fresh test session with RitsuLib and Ayaka. Run `python driver/example_frostwind.py` to compare the Frostwind Return preview with actual enemy HP loss with zero and one Frostveil Gate in discard. To verify failure reporting, start another fresh session and pass `--expected-zero 1`. The example prints expected damage, preview and measured damage before raising on a mismatch.
+
+观赛时可从另一终端使用 `spirestage watch-control --pause` 或 `--resume` 暂停、恢复 Agent 的后续动作。用 `--delay-ms 1000` 将决策间隔设为一秒。游戏已经开始结算的动作会继续播放。

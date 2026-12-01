@@ -98,8 +98,10 @@ def main():
                     if reward['type'] == 'CardReward':
                         c.rpc('pick_reward_card', {'card': reward['cards'][0]['uid'], 'reward_index': reward['index']})
                     c.rpc('take_reward', {'index': reward['index']})
-                else:
+                elif screen.get('can_proceed', True):
                     c.rpc('proceed' if screen['complete'] else 'skip_rewards')
+                else:
+                    time.sleep(.1)
                 continue
             if r.get('crystal_sphere'):
                 grid = r['crystal_sphere']

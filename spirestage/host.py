@@ -33,7 +33,11 @@ def launch(args):
     if parent.is_relative_to(game):
         raise ValueError("Choose a sessions directory outside the game installation")
     parent.mkdir(parents=True, exist_ok=True)
-    session = Path(tempfile.mkdtemp(prefix="SpireStage-", dir=parent))
+    with tempfile.TemporaryDirectory(prefix="SpireStage-", dir=parent) as staging:
+        return _run_session(args, game, version, executable, host, Path(staging))
+
+
+def _run_session(args, game, version, executable, host, session):
     runtime = session / "game"
     runtime.mkdir()
     for source in game.iterdir():
@@ -57,14 +61,21 @@ def launch(args):
     else:
         env["XDG_DATA_HOME"] = str(session / "userdata")
         data = Path(env["XDG_DATA_HOME"]) / session.name
-    settings = data / "default/1/settings.save"
-    settings.parent.mkdir(parents=True, exist_ok=True)
-    settings.write_text(json.dumps({"seen_ea_disclaimer": True, "skip_intro_logo": True,
-                                    "mod_settings": {"mods_enabled": True}}))
-    cmd = [str(runtime / executable)]
-    if args.mode == "test":
-        cmd.append("--headless")
-    cmd += ["--force-steam=off", "--log-file", str(session / "game.log"), "--",
-            f"--spirestage-mode={args.mode}", f"--harness-port={args.port}"]
-    print(f"{version} | {args.mode} | {args.port} | mods: {[p.name for p in mods.iterdir()]} | saves: {data}", flush=True)
-    return subprocess.run(cmd, cwd=runtime, env=env).returncode
+    # On Windows Godot uses a separate directory under Roaming. Claim it
+    # exclusively, then release it only after the child process has exited.
+    data.parent.mkdir(parents=True, exist_ok=True)
+    data.mkdir()
+    try:
+        settings = data / "default/1/settings.save"
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        settings.write_text(json.dumps({"seen_ea_disclaimer": True, "skip_intro_logo": True,
+                                        "mod_settings": {"mods_enabled": True}}))
+        cmd = [str(runtime / executable)]
+        if args.mode == "test":
+            cmd.append("--headless")
+        cmd += ["--force-steam=off", "--log-file", str(session / "game.log"), "--",
+                f"--spirestage-mode={args.mode}", f"--harness-port={args.port}"]
+        print(f"{version} | {args.mode} | {args.port} | mods: {[p.name for p in mods.iterdir()]} | saves: {data}", flush=True)
+        return subprocess.run(cmd, cwd=runtime, env=env).returncode
+    finally:
+        shutil.rmtree(data)
