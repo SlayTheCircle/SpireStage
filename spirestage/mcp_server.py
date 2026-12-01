@@ -1,4 +1,6 @@
 """Expose ordinary player decisions through a local stdio MCP server."""
+from threading import Lock
+
 from .client import Client
 
 READS = {"ping", "get_state", "get_combat", "get_map", "get_deck", "get_pile",
@@ -14,12 +16,20 @@ def serve(port):
     from mcp.server.fastmcp import FastMCP
 
     server = FastMCP("SpireStage")
+    client = None
+    lock = Lock()
+
     def call(cmd, args):
-        client = Client(port, connect_timeout=2)
-        try:
-            return client.rpc(cmd, args)
-        finally:
-            client.close()
+        nonlocal client
+        with lock:
+            if client is None:
+                client = Client(port, connect_timeout=2)
+            try:
+                return client.rpc(cmd, args)
+            except (OSError, RuntimeError, ValueError):
+                client.close()
+                client = None
+                raise
 
     @server.tool()
     def commands() -> dict:
@@ -40,4 +50,8 @@ def serve(port):
             raise ValueError("Unknown player action; list commands")
         return call(command, arguments)
 
-    server.run(transport="stdio")
+    try:
+        server.run(transport="stdio")
+    finally:
+        if client is not None:
+            client.close()
