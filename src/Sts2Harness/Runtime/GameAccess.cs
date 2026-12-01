@@ -11,7 +11,7 @@ namespace Sts2Harness;
 
 internal static class GameAccess
 {
-    internal static bool IsLoading => 
+    internal static bool IsLoading =>
 #if !STS2_STABLE
         RunManager.Instance.IsChangingRooms ||
 #endif

@@ -23,6 +23,7 @@ public class HarnessServer
     };
 
     private readonly int _port;
+    private readonly SemaphoreSlim _commands = new(1, 1);
     // start_run 含资源预载，给长超时；其余命令 30s。
     private const int DefaultTimeoutMs = 30_000;
     private const int StartRunTimeoutMs = 120_000;
@@ -47,9 +48,15 @@ public class HarnessServer
                 break;
             }
             // 单客户端顺序接待；超时任务仍可能继续，协议说明先查状态。
-            try { HandleClient(client).Wait(); }
-            catch (Exception ex) { GDPrint($"[Sts2Harness] client handler crashed: {ex}"); }
+            _ = ServeConnection(client);
         }
+    }
+
+    private async Task ServeConnection(TcpClient client)
+    {
+        try { await HandleClient(client); }
+        catch (IOException ex) { GDPrint($"[Sts2Harness] disconnected: {ex.Message}"); }
+        catch (Exception ex) { GDPrint($"[Sts2Harness] connection failed: {ex}"); }
     }
 
     private async Task HandleClient(TcpClient client)
@@ -66,7 +73,10 @@ public class HarnessServer
                 line = line.Trim();
                 if (line.Length == 0) continue;
 
-                var response = await Dispatch(line);
+                System.Collections.Generic.Dictionary<string, object?> response;
+                await _commands.WaitAsync();
+                try { response = await Dispatch(line); }
+                finally { _commands.Release(); }
                 var payload = JsonSerializer.Serialize(response, JsonOpts);
                 await writer.WriteLineAsync(payload);
                 if (response.TryGetValue("type", out var t) && (string)t == "quit_result")

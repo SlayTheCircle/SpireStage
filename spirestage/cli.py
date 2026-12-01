@@ -8,12 +8,17 @@ from .host import inspect, launch, TARGETS
 def main():
     parser = argparse.ArgumentParser(prog="spirestage")
     sub = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("doctor", "launch", "mcp", "verify"):
+    for cmd in ("doctor", "launch", "mcp", "verify", "watch-control"):
         child = sub.add_parser(cmd)
         if cmd in ("launch", "doctor"):
             child.add_argument("--game", type=Path, required=True)
         if cmd != "doctor":
             child.add_argument("--port", type=int, default=9871)
+        if cmd == "watch-control":
+            pause = child.add_mutually_exclusive_group()
+            pause.add_argument("--pause", dest="paused", action="store_true", default=None)
+            pause.add_argument("--resume", dest="paused", action="store_false", default=None)
+            child.add_argument("--delay-ms", type=int)
         if cmd == "launch":
             child.add_argument("--mode", choices=("test", "watch"), required=True)
             child.add_argument("--host", type=Path, required=True)
@@ -31,6 +36,10 @@ def main():
     else:
         client = Client(args.port, connect_timeout=3)
         try:
+            if args.command == "watch-control":
+                changes = {key: value for key, value in {"paused": args.paused, "delay_ms": args.delay_ms}.items() if value is not None}
+                print(json.dumps(client.rpc("watch_control", changes)))
+                return 0
             status = client.rpc("ping")
             print(json.dumps(status))
             return int(not status.get("patches_applied") or status.get("session_mode") not in ("watch","test"))

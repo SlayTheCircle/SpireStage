@@ -148,13 +148,6 @@ Dread 使用原版 `GameMode.Dread`、非自定义局和空 modifiers；原版�
 
 ## 专用宿主与验证入口
 
-`local_dev/runtime.env` 可设置研究工程 `STS2_PROJECT_DIR`，或导出宿主的 `STS2_RUNTIME_DIR`／`STS2_EXECUTABLE`；
-`scripts/run-headless.sh` 用独立 userdata、关闭 Steam。
-Mod/框架包放宿主程序旁的 `mods/`；角色发现不代表任意自定义 UI 自动适配。
-`scripts/build-mod.sh --build-only` 只构建，默认部署会拒绝覆盖运行中的宿主 DLL。
-行为基线、规则、功能、特殊交互和读取不变性驱动见 `driver/acceptance_*.py`；普通操作冒烟见
-`driver/full_run.py`。它们的覆盖与证据边界见[实施验证](dev/implementation-status.md)。
-七角色完整批跑使用 `python3 driver/acceptance_batch.py`，宿主管理、机制夹具、正常对局与
-报告分类见[批跑说明](CHARACTER-ACCEPTANCE.md)。
+用 `spirestage launch --mode watch` 启动观赛窗口，或用 `--mode test` 启动独立存档的无头宿主。游戏目录、宿主包及角色包通过启动器参数选定。完整命令见[快速开始](../README.md)。
 
-观看模式允许使用 `watch_control {paused?,delay_ms?}` 暂停后续决策或设置 0–10000 毫秒的动作间隔。测试命令仅在显式测试会话中开放。
+观看模式允许使用 `watch_control {paused?,delay_ms?}` 暂停后续决策或设置 0–10000 毫秒的动作间隔。测试命令仅在显式测试会话中开放。七角色机制夹具位于 `driver/`，各平台的实测结果在[候选验收记录](validation.md)列出。
