@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spirestage"
-version = "0.1.0"
+version = "0.1.1"
 description = "Playtest Slay the Spire 2 mods and watch agents play the real game"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}

@@ -36,7 +36,7 @@ def assemble(args, output):
             subprocess.run([sys.executable, str(ROOT / "scripts/build-host.py"), str(game), "--output", str(host)], check=True)
             if json.loads((host / "Sts2Harness.json").read_text())["min_game_version"] != version:
                 raise ValueError(f"Wrong {branch} game input")
-            with zipfile.ZipFile(output / f"SpireStage-0.1.0-{branch}-{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+            with zipfile.ZipFile(output / f"SpireStage-0.1.1-{branch}-{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
                 for file in ("Sts2Harness.dll", "Sts2Harness.json"):
                     archive.write(host / file, "Sts2Harness/" + file)
                 archive.write(ROOT / "LICENSE", "LICENSE")

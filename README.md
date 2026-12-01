@@ -2,11 +2,11 @@
 
 Playtest Slay the Spire 2 mods and watch agents play the real game. 游戏负责规则结算，SpireStage 把玩家可见的状态和合法操作交给测试脚本或 Agent。
 
-**[Download v0.1.0 · 下载首版](https://github.com/SlayTheCircle/SpireStage/releases/tag/v0.1.0)** for Steam stable 0.111.1 or beta 0.114.0. Windows and native Linux were tested in both modes. See the [validation record](docs/validation.md) for run results and the WSL2 limitation.
+**[Download v0.1.1 · 下载](https://github.com/SlayTheCircle/SpireStage/releases/tag/v0.1.1)** for Steam stable 0.111.1 or beta 0.114.0. Windows and native Linux were tested in both modes. See the [validation record](docs/validation.md) for run results and the WSL2 limitation.
 
 ## Test a mod · 测试模组
 
-Install Python 3.10+ and your own Steam copy of the game. Extract the host ZIP matching your game branch. In a Python virtual environment install the downloaded wheel with `python -m pip install spirestage-0.1.0-py3-none-any.whl`. Pass the extracted `Sts2Harness` directory as `--host`. For a source checkout use `python -m pip install .`. Build the matching host with the .NET 9 SDK if working from source:
+Install Python 3.10+ and your own Steam copy of the game. Extract the host ZIP matching your game branch. In a Python virtual environment install the downloaded wheel with `python -m pip install spirestage-0.1.1-py3-none-any.whl`. Pass the extracted `Sts2Harness` directory as `--host`. For a source checkout use `python -m pip install .`. Build the matching host with the .NET 9 SDK if working from source:
 
 ```sh
 python scripts/build-host.py "/path/to/game" --output host

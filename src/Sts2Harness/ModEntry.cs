@@ -15,7 +15,7 @@ namespace Sts2Harness;
 [ModInitializer("Init")]
 public static class ModEntry
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
     public static string Mode { get; private set; }
     public static bool Testing => Mode == "test";
     public static HarnessServer Server { get; private set; }
