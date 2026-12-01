@@ -22,7 +22,7 @@ Use one terminal for the game. In a second terminal run `spirestage verify`. Add
 
 ![真实对局中的铁甲战士 / Ironclad in a live agent session](docs/media/watch.webp)
 
-Use the same launch command with `--mode watch` to open a visible game window. In your agent's MCP configuration register a local **stdio** server with command `spirestage` (the absolute path inside the virtual environment also works) and arguments `["mcp"]`. 
+Use the same launch command with `--mode watch` to open a visible game window. In your agent's MCP configuration register a local **stdio** server with command `spirestage` (the absolute path inside the virtual environment also works) and arguments `["mcp"]`.
 ```json
 {
   "mcpServers": {
@@ -57,3 +57,5 @@ Report ordinary defects with the game version, branch, session mode and seed. Pu
 Start a fresh test session with RitsuLib and Ayaka. Run `python driver/example_frostwind.py` to compare the Frostwind Return preview with actual enemy HP loss with zero and one Frostveil Gate in discard. To verify failure reporting, start another fresh session and pass `--expected-zero 1`. The example prints expected damage, preview and measured damage before raising on a mismatch.
 
 观赛时可从另一终端使用 `spirestage watch-control --pause` 或 `--resume` 暂停、恢复 Agent 的后续动作。用 `--delay-ms 1000` 将决策间隔设为一秒。游戏已经开始结算的动作会继续播放。
+
+Slay the Spire 2 and the in-game footage shown here feature work by Mega Crit. SpireStage is an independent community project.

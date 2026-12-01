@@ -1,6 +1,7 @@
 """Assemble distributable host packages and checksums from both local game branches."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -16,14 +17,23 @@ def main():
         parser.add_argument(f"--{branch}", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=False)
+    destination = args.output.resolve()
+    if destination.exists():
+        parser.error(f"Output already exists: {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as workspace:
+        output = Path(workspace) / "artifacts"
+        output.mkdir()
+        assemble(args, output)
+        output.rename(destination)
+
+
+def assemble(args, output):
     with tempfile.TemporaryDirectory() as tmp:
         for branch, version in (("stable", "0.111.1"), ("beta", "0.114.0")):
             game = getattr(args, branch)
             host = Path(tmp) / branch
             subprocess.run([sys.executable, str(ROOT / "scripts/build-host.py"), str(game), "--output", str(host)], check=True)
-            import json
             if json.loads((host / "Sts2Harness.json").read_text())["min_game_version"] != version:
                 raise ValueError(f"Wrong {branch} game input")
             with zipfile.ZipFile(output / f"SpireStage-0.1.0-{branch}-{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
