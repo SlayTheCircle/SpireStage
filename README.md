@@ -2,7 +2,7 @@
 
 Playtest Slay the Spire 2 mods and watch agents play the real game. 游戏负责规则结算，SpireStage 把玩家可见的状态和合法操作交给测试脚本或 Agent。
 
-**Private release candidate.** The two host builds target Steam stable 0.111.1 and beta 0.114.0. See [validation](docs/validation.md) for the evidence behind each platform claim.
+**[Download v0.1.0 · 下载首版](https://github.com/SlayTheCircle/SpireStage/releases/tag/v0.1.0)** for Steam stable 0.111.1 or beta 0.114.0. Windows and native Linux were tested in both modes. See the [validation record](docs/validation.md) for run results and the WSL2 limitation.
 
 ## Test a mod · 测试模组
 
