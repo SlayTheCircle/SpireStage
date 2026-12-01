@@ -4,6 +4,7 @@ import json
 import socketserver
 import sys
 import threading
+import tempfile
 import unittest
 
 from mcp import ClientSession, StdioServerParameters
@@ -25,9 +26,9 @@ class MCPConnection(unittest.TestCase):
                         return
                     self.wfile.write(b'{"type":"ok"}\n')
 
-        async def scenario(port):
+        async def scenario(port, directory):
             params = StdioServerParameters(command=sys.executable,
-                                         args=["-m", "spirestage.cli", "mcp", "--port", str(port)])
+                                         args=["-m", "spirestage.cli", "mcp", "--port", str(port)], cwd=directory)
             async with stdio_client(params) as (reader, writer):
                 async with ClientSession(reader, writer) as session:
                     await session.initialize()
@@ -40,7 +41,8 @@ class MCPConnection(unittest.TestCase):
             thread = threading.Thread(target=host.serve_forever, daemon=True)
             thread.start()
             try:
-                asyncio.run(asyncio.wait_for(scenario(host.server_address[1]), timeout=25))
+                with tempfile.TemporaryDirectory() as directory:
+                    asyncio.run(asyncio.wait_for(scenario(host.server_address[1], directory), timeout=25))
             finally:
                 host.shutdown()
                 thread.join(timeout=3)
