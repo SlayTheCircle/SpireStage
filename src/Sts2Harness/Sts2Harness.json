@@ -1,0 +1,13 @@
+{
+  "id": "Sts2Harness",
+  "pck_name": "Sts2Harness",
+  "name": "STS2 Harness",
+  "author": "SlayTheCircle",
+  "description": "SpireStage local mod playtesting and agent spectator host.",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": [],
+  "min_game_version": "0.114.0"
+}

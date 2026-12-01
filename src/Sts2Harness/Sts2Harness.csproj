@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>Sts2Harness</AssemblyName>
+    <RootNamespace>Sts2Harness</RootNamespace>
+    <DefineConstants Condition="'$(GameBranch)' == 'stable'">$(DefineConstants);STS2_STABLE</DefineConstants>
+    <Nullable>annotations</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GameRefsDir Condition="'$(GameRefsDir)' == ''">$(GAME_REFS_DIR)</GameRefsDir>
+    <GameRefsDir Condition="'$(GameRefsDir)' == ''">$(MSBuildThisFileDirectory)..\..\local_dev\refs</GameRefsDir>
+  </PropertyGroup>
+  <!-- 引用来自 local_dev/refs（由 scripts/build-mod.sh 从 linux-depot 或真游戏 data 目录刷新）。
+       Private=false：运行期由游戏 ALC 提供这些程序集，mod 目录不携带副本。 -->
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>$(GameRefsDir)\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>$(GameRefsDir)\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(GameRefsDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

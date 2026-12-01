@@ -1,0 +1,11 @@
+local_dev/
+logs/
+bin/
+obj/
+*.user
+__pycache__/
+ed.dis
+build/
+dist/
+*.egg-info/
+.venv/

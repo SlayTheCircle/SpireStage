@@ -1,0 +1,26 @@
+name: Game-independent checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - run: python -m pip install . build
+      - run: python -m build --wheel
+      - run: spirestage --help
+      - run: dotnet run --project tests/ProtocolChecks
+      - run: python -m unittest discover -s driver
+        if: runner.os == 'Linux'
+      - run: python -m unittest discover -s driver -p test_run_configuration.py
+        if: runner.os == 'Windows'

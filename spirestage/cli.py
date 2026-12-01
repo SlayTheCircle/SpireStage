@@ -1,0 +1,42 @@
+import argparse
+import json
+from pathlib import Path
+from .client import Client
+from .host import inspect, launch, TARGETS
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="spirestage")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for cmd in ("doctor", "launch", "mcp", "verify"):
+        child = sub.add_parser(cmd)
+        if cmd in ("launch", "doctor"):
+            child.add_argument("--game", type=Path, required=True)
+        if cmd != "doctor":
+            child.add_argument("--port", type=int, default=9871)
+        if cmd == "launch":
+            child.add_argument("--mode", choices=("test", "watch"), required=True)
+            child.add_argument("--host", type=Path, required=True)
+            child.add_argument("--sessions", type=Path, default=Path.home() / "SpireStage-sessions")
+            child.add_argument("--mod", type=Path, action="append", default=[])
+    args = parser.parse_args()
+    if args.command == "doctor":
+        version, executable = inspect(args.game)
+        print(f"{version} | {TARGETS[version]} | {args.game / executable}")
+    elif args.command == "launch":
+        return launch(args)
+    elif args.command == "mcp":
+        from .mcp_server import serve
+        serve(args.port)
+    else:
+        client = Client(args.port, connect_timeout=3)
+        try:
+            status = client.rpc("ping")
+            print(json.dumps(status))
+            return int(not status.get("patches_applied") or status.get("session_mode") not in ("watch","test"))
+        finally:
+            client.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
