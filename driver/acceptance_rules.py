@@ -9,7 +9,13 @@ import sys
 import time
 from client import Client
 
-c=Client(log_path=sys.argv[1])
+import argparse
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('log', nargs='?', help='optional full protocol trace')
+parser.add_argument('--port', type=int, default=9871)
+args = parser.parse_args()
+c = Client(args.port, log_path=args.log)
 def debug(command):return c.rpc('debug_console',{'command':command})
 def settle_event():
     for _ in range(30):
@@ -61,7 +67,7 @@ try:
         c.rpc('debug_travel',{'col':boss['col'],'row':boss['row']});combat();debug('damage 40 0')
         finish_boss()
         hp=c.rpc('get_state')['player']
-        r=c.wait('get_state',lambda r:r.get('act')==2)
+        r=c.wait('get_state',lambda r:r.get('act')==2 and r.get('can_travel'))
         assert r['player']['hp']==hp['hp'],('unexpected early heal',r)
         m=c.rpc('get_map');assert len(m['travelable'])==1 and m['travelable'][0]['type']=='Ancient',m['travelable']
         p=m['travelable'][0];r=c.rpc('travel',{'col':p['col'],'row':p['row']})
@@ -80,7 +86,7 @@ try:
     c.rpc('start_run',{'character':'ironclad','seed':'rules-double-boss','ascension':10,'lang':'zhs'})
     settle_event();debug('act 3');m=c.rpc('get_map');bosses=sorted([n for n in m['nodes'] if n['type']=='Boss'],key=lambda n:n['row']);assert len(bosses)==2
     p=bosses[0];c.rpc('debug_travel',{'col':p['col'],'row':p['row']});combat();finish_boss()
-    r=c.wait('get_state',lambda r:r.get('room_type')=='Map');assert not r.get('game_over'),r
+    r=c.wait('get_state',lambda r:r.get('room_type')=='Map' and r.get('can_travel'));assert not r.get('game_over'),r
     m=c.rpc('get_map');assert any(p['col']==bosses[1]['col'] and p['row']==bosses[1]['row'] for p in m['travelable']),m
     p=bosses[1];c.rpc('travel',{'col':p['col'],'row':p['row']});combat();finish_boss()
     r=c.wait('get_state',lambda r:r.get('room_type')=='Event');assert r['act']==3 and r.get('event'),r

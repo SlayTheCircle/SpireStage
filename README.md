@@ -6,7 +6,7 @@ Playtest Slay the Spire 2 mods and watch agents play the real game. 游戏负责
 
 ## Test a mod · 测试模组
 
-Install Python 3.10+ and your own Steam copy of the game. Install the wheel into a virtual environment. For a source checkout use `python -m pip install .`. Build the matching host with the .NET 9 SDK if working from source:
+Install Python 3.10+ and your own Steam copy of the game. Extract the host ZIP matching your game branch. In a Python virtual environment install the downloaded wheel with `python -m pip install spirestage-0.1.0-py3-none-any.whl`. Pass the extracted `Sts2Harness` directory as `--host`. For a source checkout use `python -m pip install .`. Build the matching host with the .NET 9 SDK if working from source:
 
 ```sh
 python scripts/build-host.py "/path/to/game" --output host
@@ -22,7 +22,19 @@ Use one terminal for the game. In a second terminal run `spirestage verify`. Add
 
 ![真实对局中的铁甲战士 / Ironclad in a live agent session](docs/media/watch.webp)
 
-Use the same launch command with `--mode watch` to open a visible game window. In your agent's MCP configuration register a local **stdio** server with command `spirestage` (the absolute path inside the virtual environment also works) and arguments `["mcp"]`. Both processes default to loopback port 9871. Use matching `--port` options for concurrent sessions.
+Use the same launch command with `--mode watch` to open a visible game window. In your agent's MCP configuration register a local **stdio** server with command `spirestage` (the absolute path inside the virtual environment also works) and arguments `["mcp"]`. 
+```json
+{
+  "mcpServers": {
+    "spirestage": {
+      "command": "spirestage",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Both processes default to loopback port 9871. Use matching `--port` options for concurrent sessions.
 
 Ask your agent to list commands, start Ironclad on Standard A0, read the map and play each turn through the native terminal result. Use instance UIDs from each current observation. If an action times out, inspect the game state before choosing the next move. A simple reference policy is available in the checkout:
 
@@ -33,6 +45,8 @@ python driver/full_run.py --character ironclad --seed first-look --lang eng --lo
 将启动参数改为 `--mode watch` 即可观看。给 Agent 配置本地 `spirestage mcp`，让它开局、读取局面、选择路线、出牌，直至真实胜负。希望先看效果时，可以直接运行上面的参考策略。协议与观测字段见[中文协议](docs/PROTOCOL.md)。
 
 ## Development
+
+See the [architecture](docs/architecture.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
 
 The harness derives from SlayTheCircle's private sts2cli project at f4e2d22. The Python client and C# mod communicate via loopback JSON lines. For Python use `from spirestage import Client`. The game starts the listener only when launched with an explicit SpireStage mode. Test sessions can construct fixtures with the game's debug commands.
 
