@@ -2,7 +2,7 @@
 # Separate process/userdata, with Steam integration disabled for the acceptance host.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[[ ! -f local_dev/runtime.env ]] || source local_dev/runtime.env
+source scripts/local-env.sh
 STS2_RUNTIME_DIR="${STS2_RUNTIME_DIR:-$PWD/local_dev/runtime}"
 STS2_EXECUTABLE="${STS2_EXECUTABLE:-$STS2_RUNTIME_DIR/Godot_v4.5.1-stable_mono_linux.x86_64}"
 STS2_PROJECT_DIR="${STS2_PROJECT_DIR:-$STS2_RUNTIME_DIR}"

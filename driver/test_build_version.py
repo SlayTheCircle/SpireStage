@@ -13,6 +13,7 @@ class BuildVersionChecks(unittest.TestCase):
         (root / 'scripts').mkdir()
         script = root / 'scripts/build-mod.sh'
         shutil.copy2(Path(__file__).resolve().parents[1] / 'scripts/build-mod.sh', script)
+        shutil.copy2(Path(__file__).resolve().parents[1] / 'scripts/local-env.sh', script.parent)
         manifest = root / 'src/Sts2Harness/Sts2Harness.json'
         manifest.parent.mkdir(parents=True)
         manifest.write_text(json.dumps({'min_game_version': '0.113.1'}))

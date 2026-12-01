@@ -46,6 +46,23 @@ class HostPaths(unittest.TestCase):
             self.assertEqual(project, root / 'runtime')
             self.assertEqual(env['STS2_USERDATA_DIR'], str(root / 'seed-userdata'))
 
+    def test_process_overrides_new_file_which_overrides_legacy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'local_dev').mkdir()
+            (root / 'game dir').mkdir()
+            (root / 'game dir/project.godot').touch()
+            (root / 'game dir/game.exe').touch()
+            (root / 'local_dev/runtime.env').write_text('STS2_PROJECT_DIR=old\n')
+            (root / '.local-dev.env').write_text(
+                'STS2_PROJECT_DIR="game dir"\nSTS2_EXECUTABLE=wrong\n')
+            with patch('acceptance_host.ROOT', root), patch.dict(
+                os.environ, {'STS2_EXECUTABLE': 'game dir/game.exe'}, clear=True
+            ):
+                _, executable, project = configuration()
+            self.assertEqual(executable, root / 'game dir/game.exe')
+            self.assertEqual(project, root / 'game dir')
+
 
 class DamageAssertions(unittest.TestCase):
     def fixture(self, preview, actual, *, hitcount=1, reorder=False):

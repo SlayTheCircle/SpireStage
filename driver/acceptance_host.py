@@ -18,9 +18,9 @@ class HarnessPatchError(RuntimeError):
 
 def configuration():
     env = os.environ.copy()
-    runtime_env = ROOT / 'local_dev/runtime.env'
-    if runtime_env.exists():
-        result = subprocess.run(['bash', '-ec', 'set -a; source "$1"; env -0', 'runtime-config', str(runtime_env)],
+    helper = Path(__file__).resolve().parents[1] / 'scripts/local-env.sh'
+    if any((ROOT / name).is_file() for name in ('.local-dev.env', 'local_dev/runtime.env')):
+        result = subprocess.run(['bash', '-ec', 'set -a; source "$1"; env -0', 'runtime-config', str(helper)],
                                 cwd=ROOT, capture_output=True, check=True)
         env.update(item.split('=', 1) for item in result.stdout.decode().split('\0') if '=' in item)
     # runtime.env uses repository-relative paths, regardless of the caller's cwd.
@@ -30,7 +30,7 @@ def configuration():
     if env.get('STS2_USERDATA_DIR'):
         env['STS2_USERDATA_DIR'] = str((ROOT / env['STS2_USERDATA_DIR']).resolve())
     if not executable.is_file() or not any((project / p).is_file() for p in ('project.godot', 'SlayTheSpire2.pck')):
-        raise ValueError('configure STS2_EXECUTABLE and STS2_PROJECT_DIR/STS2_RUNTIME_DIR in local_dev/runtime.env')
+        raise ValueError('configure STS2_EXECUTABLE and STS2_PROJECT_DIR/STS2_RUNTIME_DIR in .local-dev.env')
     return env, executable, project
 
 

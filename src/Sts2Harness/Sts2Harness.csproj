@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/_/src/Sts2Harness</PathMap>
     <AssemblyName>Sts2Harness</AssemblyName>
     <RootNamespace>Sts2Harness</RootNamespace>
     <DefineConstants Condition="'$(GameBranch)' == 'stable'">$(DefineConstants);STS2_STABLE</DefineConstants>

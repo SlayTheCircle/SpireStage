@@ -9,3 +9,8 @@ build/
 dist/
 *.egg-info/
 .venv/
+.env
+.env.*
+*.env
+*.env.*
+!/.local-dev.env.example

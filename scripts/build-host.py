@@ -22,7 +22,10 @@ def main():
     subprocess.run(["dotnet", "build", str(project), "-c", "Release",
                     f"-p:GameBranch={VERSIONS[version]}", f"-p:GameRefsDir={refs.parent.resolve()}"], check=True)
     args.output.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(project.parent / "bin/Release/net9.0/Sts2Harness.dll", args.output)
+    dll = project.parent / "bin/Release/net9.0/Sts2Harness.dll"
+    if str(ROOT.resolve()).encode("utf-8") in dll.read_bytes():
+        raise ValueError("The release DLL contains the checkout path")
+    shutil.copy2(dll, args.output)
     manifest = json.loads(project.with_suffix(".json").read_text())
     manifest["min_game_version"] = version
     (args.output / "Sts2Harness.json").write_text(json.dumps(manifest, indent=2) + "\n")

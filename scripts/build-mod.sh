@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 export PATH="$HOME/.dotnet:$PATH"
 export DOTNET_ROOT="$HOME/.dotnet"
-[[ ! -f local_dev/runtime.env ]] || source local_dev/runtime.env
+source scripts/local-env.sh
 
 DEPOT=local_dev/linux-depot
 REFS="${GAME_REFS_DIR:-$PWD/local_dev/refs}"
