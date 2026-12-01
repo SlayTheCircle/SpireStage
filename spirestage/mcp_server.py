@@ -34,7 +34,28 @@ def serve(port):
     @server.tool()
     def commands() -> dict:
         """List observation and player commands. Read state after each decision."""
-        return {"observe": sorted(READS), "act": sorted(ACTIONS)}
+        return {
+            "observe": sorted(READS),
+            "act": sorted(ACTIONS),
+            "arguments": {
+                "start_run": {"character": "ironclad", "mode": "standard", "ascension": 0, "seed": "example", "lang": "eng"},
+                "travel": {"col": "get_map.travelable[].col", "row": "get_map.travelable[].row"},
+                "choose_event": {"option_index": "enabled event option index"},
+                "play_card": {"card": "hand uid", "target": "enemy uid for a single-target attack"},
+                "select_cards": {"cards": ["option uid(s), respecting min and max"]},
+                "select_bundle": {"index": "bundle index"},
+                "pick_reward_card": {"card": "offered card uid", "reward_index": "reward button index"},
+                "take_reward": {"index": "enabled reward button index"},
+                "rest_option": {"index": "enabled rest option index"},
+                "use_potion": {"potion": "potion uid", "target": "enemy uid when required"},
+            },
+            "flow": (
+                "Advance dialogue while has_more, choose an enabled event option, then leave a finished event. "
+                "Travel only when can_travel is true. In combat read get_combat and act during Play. "
+                "For a card reward, call pick_reward_card then take_reward. Once rewards are handled, proceed. "
+                "Wait through loading. A timed-out action may still settle: observe before the next decision."
+            ),
+        }
 
     @server.tool()
     def observe(command: str = "get_state", arguments: dict | None = None) -> dict:
