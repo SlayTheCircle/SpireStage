@@ -20,6 +20,8 @@ Use one terminal for the game. In a second terminal run `spirestage verify`. Add
 
 ## Watch an agent · 观看 AI 爬塔
 
+![真实对局中的铁甲战士 / Ironclad in a live agent session](docs/media/watch.webp)
+
 Use the same launch command with `--mode watch` to open a visible game window. In your agent's MCP configuration register a local **stdio** server with command `spirestage` (the absolute path inside the virtual environment also works) and arguments `["mcp"]`. Both processes default to loopback port 9871. Use matching `--port` options for concurrent sessions.
 
 Ask your agent to list commands, start Ironclad on Standard A0, read the map and play each turn through the native terminal result. Use instance UIDs from each current observation. If an action times out, inspect the game state before choosing the next move. A simple reference policy is available in the checkout:
