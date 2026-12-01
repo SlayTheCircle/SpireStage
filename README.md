@@ -34,7 +34,7 @@ Use the same launch command with `--mode watch` to open a visible game window. I
 }
 ```
 
-Both processes default to loopback port 9871. Use matching `--port` options for concurrent sessions.
+On Linux systems using software rendering, add `--renderer opengl` to the watch launch. Both processes default to loopback port 9871. Use matching `--port` options for concurrent sessions.
 
 Ask your agent to list commands, start Ironclad on Standard A0, read the map and play each turn through the native terminal result. Use instance UIDs from each current observation. If an action times out, inspect the game state before choosing the next move. A simple reference policy is available in the checkout:
 

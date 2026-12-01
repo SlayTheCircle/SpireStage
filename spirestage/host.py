@@ -71,6 +71,8 @@ def _run_session(args, game, version, executable, host, session):
         settings.write_text(json.dumps({"seen_ea_disclaimer": True, "skip_intro_logo": True,
                                         "mod_settings": {"mods_enabled": True}}))
         cmd = [str(runtime / executable)]
+        if args.renderer == "opengl":
+            cmd.extend(("--rendering-method", "gl_compatibility"))
         if args.mode == "test":
             cmd.append("--headless")
         cmd += ["--force-steam=off", "--log-file", str(session / "game.log"), "--",

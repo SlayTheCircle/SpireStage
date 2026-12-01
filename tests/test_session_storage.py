@@ -24,10 +24,11 @@ class SessionStorage(unittest.TestCase):
                 (game / "release_info.json").write_text('{"version":"v0.114.0"}')
                 (host / "Sts2Harness.json").write_text('{"min_game_version":"0.114.0"}')
                 (host / "Sts2Harness.dll").touch()
-                args = SimpleNamespace(game=game, host=host, sessions=sessions, port=0, mode="test", mod=[])
+                args = SimpleNamespace(game=game, host=host, sessions=sessions, port=0, mode="test", renderer="opengl", mod=[])
 
                 def run(command, cwd, env):
                     self.assertIn("--headless", command)
+                    self.assertIn("gl_compatibility", command)
                     self.assertTrue((cwd / "mods/Sts2Harness/Sts2Harness.dll").is_file())
                     if failed:
                         raise OSError("startup failed")

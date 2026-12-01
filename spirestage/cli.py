@@ -21,6 +21,8 @@ def main():
             child.add_argument("--delay-ms", type=int)
         if cmd == "launch":
             child.add_argument("--mode", choices=("test", "watch"), required=True)
+            child.add_argument("--renderer", choices=("auto", "opengl"), default="auto",
+                               help="Use the game's default renderer or OpenGL compatibility mode")
             child.add_argument("--host", type=Path, required=True)
             child.add_argument("--sessions", type=Path, default=Path.home() / "SpireStage-sessions")
             child.add_argument("--mod", type=Path, action="append", default=[])
